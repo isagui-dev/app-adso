@@ -1,0 +1,18 @@
+body {
+    background-color: aquamarine;
+    font-family: Arial, sans-serif;
+    color: black;
+    margin: 40px; 
+}
+
+h1 {
+    font-size: 1.2rem; 
+    margin: 0 0 10px 0; 
+    font-weight: normal; 
+}
+
+p {
+    font-size: 1.2rem;
+    margin: 0 0 10px 0;
+    line-height: 1.4;
+}
