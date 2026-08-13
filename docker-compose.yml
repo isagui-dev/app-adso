@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   nginx:
     image: nginx:alpine
@@ -14,37 +16,55 @@ services:
   servidor-bd:
     image: mysql:8.0
     container_name: servidor-bd
+    restart: always
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - red-cba-eje
-
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   app_backend:
     build: .
+    image: nicolassteven/app-adso:latest
     container_name: flask_app
+    restart: always
+    ports:
+      - "80:5050"
     networks:
       - red-cba-eje
     environment:
       FLASK_ENV: development
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_HOST: ${MYSQL_HOST}
+      MYSQL_HOST: servidor-bd
       MYSQL_USER: ${MYSQL_USER}
     depends_on:
-      - servidor-bd
+      servidor-bd:
+        condition: service_healthy
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: always
+    ports:
+      - "3001:3001"
     volumes:
-      - .:/home/myapp
+      - uptime-kuma-data:/app/data
+    networks:
+      - red-cba-eje
+    
 
 networks:
   red-cba-eje:
-    external: true
 
 volumes:
   mysql_data:
-    name: mysql_data
-    external: true
-
-
+  uptime-kuma-data:
+  name: uptime-kuma-data
