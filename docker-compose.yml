@@ -66,4 +66,3 @@ networks:
 volumes:
   mysql_data:
   uptime-kuma-data:
-  name: uptime-kuma-data
