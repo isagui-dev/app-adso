@@ -31,7 +31,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-      
+      start_period: 90s
+
   app_backend:
     build: .
     image: nicolassteven/app-adso:latest
